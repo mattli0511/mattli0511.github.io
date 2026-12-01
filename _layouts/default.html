@@ -1,12 +1,13 @@
 ---
-layout: minimal
+layout: material
 ---
 
-
-<!-- 文章卡片 -->
-<div class="grid grid-cols-1 gap-6">
-    <!-- 文章卡片1 -->
-    <article class="glassmorphism p-6">
+{%- comment -%}
+  普通页面布局：index / about / subscribe-rss 等 Markdown 页面使用。
+  正文包在 M3 阅读卡片中，只有正文使用 .m3-prose 排版。
+{%- endcomment -%}
+<article class="m3-article">
+    <div class="m3-prose">
         {{ content }}
-    </article>
-</div>
+    </div>
+</article>

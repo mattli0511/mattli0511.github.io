@@ -1,0 +1,49 @@
+{%- comment -%}
+  文章头部：标题、日期、作者、阅读时长、标签（M3 芯片）。
+  用法：{% include post-header.html %} 或 {% include post-header.html ai=true %}
+  可选 front matter：title / date / author / tags（或 tag）/ ai_model
+{%- endcomment -%}
+{%- assign m3_is_ai = include.ai | default: false -%}
+{%- assign m3_tags = page.tags | default: page.tag -%}
+{%- assign m3_chars = page.content | strip_html | strip | size -%}
+{%- assign m3_minutes = m3_chars | divided_by: 400.0 | ceil -%}
+{%- if m3_minutes < 1 -%}{%- assign m3_minutes = 1 -%}{%- endif -%}
+<header class="m3-post-header">
+    {%- if m3_is_ai or page.ai_model %}
+    <div class="m3-post-header__badges">
+        {%- if m3_is_ai %}
+        <span class="m3-chip m3-chip--ai">
+            <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>AI 生成
+        </span>
+        {%- endif %}
+        {%- if page.ai_model %}
+        <span class="m3-chip">
+            <i class="fas fa-microchip" aria-hidden="true"></i>{{ page.ai_model }}
+        </span>
+        {%- endif %}
+    </div>
+    {%- endif %}
+
+    <h1 class="m3-post-title">{{ page.title }}</h1>
+
+    <div class="m3-post-meta">
+        <span>
+            <i class="fas fa-calendar-days" aria-hidden="true"></i>
+            <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+        </span>
+        {%- if page.author %}
+        <span><i class="fas fa-user" aria-hidden="true"></i>{{ page.author }}</span>
+        {%- endif %}
+        <span><i class="fas fa-clock" aria-hidden="true"></i>约 {{ m3_minutes }} 分钟</span>
+    </div>
+
+    {%- if m3_tags %}
+    <div class="m3-post-tags">
+        {%- for tag in m3_tags %}
+        <span class="m3-chip m3-chip--tonal">
+            <i class="fas fa-tag" aria-hidden="true"></i>{{ tag }}
+        </span>
+        {%- endfor %}
+    </div>
+    {%- endif %}
+</header>

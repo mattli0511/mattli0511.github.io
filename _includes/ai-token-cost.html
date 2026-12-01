@@ -1,0 +1,28 @@
+{%- comment -%}
+  “AI 生成” 词元（token）消耗统计
+  ------------------------------------------------------------------
+  默认输出：本文章及其步骤（如有）共花费 <数值> 个词元（token）
+
+  数值来源优先级：
+    1. {% include ai-token-cost.html tokens=12345 %}
+    2. front matter: tokens / token / ai_tokens / token_count
+  都缺失时显示“未知”，不会破坏版式。
+
+  可选 front matter：
+    token_note: 补充说明（显示在数值后面，可留空）
+{%- endcomment -%}
+{%- assign m3_tokens = include.tokens -%}
+{%- if m3_tokens == nil -%}{%- assign m3_tokens = page.tokens -%}{%- endif -%}
+{%- if m3_tokens == nil -%}{%- assign m3_tokens = page.token -%}{%- endif -%}
+{%- if m3_tokens == nil -%}{%- assign m3_tokens = page.ai_tokens -%}{%- endif -%}
+{%- if m3_tokens == nil -%}{%- assign m3_tokens = page.token_count -%}{%- endif -%}
+{%- assign m3_tokens_known = true -%}
+{%- if m3_tokens == nil or m3_tokens == "" -%}
+{%- assign m3_tokens_known = false -%}
+{%- endif -%}
+<div class="m3-ai-cost" role="note" aria-label="AI 词元消耗">
+    <span class="m3-ai-cost__icon">
+        <i class="fas fa-coins" aria-hidden="true"></i>
+    </span>
+    <p class="m3-ai-cost__text">本文章及其步骤（如有）共花费<strong class="m3-ai-cost__value">{% if m3_tokens_known %}{{ m3_tokens }}{% else %}未知{% endif %}</strong>个词元（token）{% if page.token_note %}<span class="m3-ai-cost__note">{{ page.token_note }}</span>{% endif %}</p>
+</div>

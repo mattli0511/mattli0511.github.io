@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'zh-CN' }}" data-theme="auto">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    {% seo %}
+
+    <!-- 主题色（移动端浏览器地址栏）-->
+    <meta name="theme-color" content="#f8faff">
+
+    <!-- 图标与字体 -->
+    <link rel="icon" href="{{ '/lgg.png' | relative_url }}" type="image/png">
+    <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ '/feed.xml' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/default_files/all.min.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/material.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+
+    <!-- 尽早应用已保存的明暗主题，避免闪烁 -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('m3-theme');
+                document.documentElement.setAttribute('data-theme',
+                    saved === 'light' || saved === 'dark' ? saved : 'auto');
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'auto');
+            }
+        })();
+    </script>
+</head>
+
+<body class="m3 layout-{{ page.layout | default: 'page' }}">
+
+    {%- assign m3_is_article_post = false -%}
+    {%- if page.collection == 'posts' and page.categories contains 'article' -%}
+        {%- assign m3_is_article_post = true -%}
+    {%- endif -%}
+    {%- assign m3_is_note_post = false -%}
+    {%- if page.collection == 'posts' and m3_is_article_post == false -%}
+        {%- assign m3_is_note_post = true -%}
+    {%- endif -%}
+
+    <a class="m3-skip-link" href="#main-content">跳到主要内容</a>
+
+    <!-- 抽屉遮罩 -->
+    <div class="m3-scrim" id="navScrim" aria-hidden="true"></div>
+
+    <!-- 顶部应用栏 -->
+    <header class="m3-app-bar" id="mainNav">
+        <div class="m3-app-bar__inner">
+            <a class="m3-brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title }} 首页">
+                <span class="m3-brand__logo">
+                    <img src="{{ '/lgg.png' | relative_url }}" alt="" width="26" height="26">
+                </span>
+                <span class="m3-brand__text">
+                    <span class="m3-brand__title">{{ site.title }}</span>
+                    <span class="m3-brand__sub">{{ site.description | strip_newlines }}</span>
+                </span>
+            </a>
+
+            <nav class="m3-nav" aria-label="主导航">
+                <a href="{{ '/' | relative_url }}" class="m3-nav-link {% if page.url == '/' or page.url == '/index.html' %}is-active{% endif %}">
+                    <i class="fas fa-house" aria-hidden="true"></i>首页
+                </a>
+                <a href="/blog" class="m3-nav-link {% if page.url contains '/blog' or m3_is_note_post %}is-active{% endif %}">
+                    <i class="fas fa-blog" aria-hidden="true"></i>博客
+                </a>
+                <a href="/passages" class="m3-nav-link {% if page.url contains '/passages' or m3_is_article_post %}is-active{% endif %}">
+                    <i class="fas fa-newspaper" aria-hidden="true"></i>文章
+                </a>
+                <a href="/about" class="m3-nav-link {% if page.url contains '/about' %}is-active{% endif %}">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>关于
+                </a>
+            </nav>
+
+            <div class="m3-app-bar__actions">
+                <button class="m3-icon-btn" id="themeToggle" type="button" aria-label="切换深色模式"
+                    title="切换浅色 / 深色（Shift + 点击跟随系统）">
+                    <i class="fas fa-moon" aria-hidden="true"></i>
+                </button>
+                <button class="m3-icon-btn m3-menu-btn" id="mobileMenuButton" type="button" aria-label="打开导航菜单"
+                    aria-controls="mobileMenu" aria-expanded="false">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            {%- if page.layout == 'post' or page.layout == 'ai' %}
+            <div class="m3-progress" id="readingProgress" role="progressbar" aria-label="阅读进度"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+            {%- endif %}
+        </div>
+    </header>
+
+    <!-- 移动端抽屉导航 -->
+    <nav class="m3-drawer" id="mobileMenu" aria-label="移动端导航">
+        <div class="m3-drawer__header">
+            <div>
+                <span class="m3-drawer__title">{{ site.title }}</span>
+                <span class="m3-drawer__subtitle">{{ site.description | strip_newlines }}</span>
+            </div>
+            <button class="m3-icon-btn" id="drawerClose" type="button" aria-label="关闭导航菜单">
+                <i class="fas fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <a href="{{ '/' | relative_url }}" class="m3-drawer__item {% if page.url == '/' or page.url == '/index.html' %}is-active{% endif %}">
+            <i class="fas fa-house" aria-hidden="true"></i>首页
+        </a>
+        <a href="/blog" class="m3-drawer__item {% if page.url contains '/blog' or m3_is_note_post %}is-active{% endif %}">
+            <i class="fas fa-blog" aria-hidden="true"></i>博客
+        </a>
+        <a href="/passages" class="m3-drawer__item {% if page.url contains '/passages' or m3_is_article_post %}is-active{% endif %}">
+            <i class="fas fa-newspaper" aria-hidden="true"></i>文章
+        </a>
+        <a href="/about" class="m3-drawer__item {% if page.url contains '/about' %}is-active{% endif %}">
+            <i class="fas fa-circle-info" aria-hidden="true"></i>关于
+        </a>
+
+        <div class="m3-drawer__divider" role="separator"></div>
+
+        <a href="{{ '/feed.xml' | relative_url }}" class="m3-drawer__item">
+            <i class="fas fa-rss" aria-hidden="true"></i>RSS 订阅
+        </a>
+        <a href="https://github.com/{{ site.github_username | default: 'mattli0511' }}" class="m3-drawer__item"
+            target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-github" aria-hidden="true"></i>GitHub
+        </a>
+
+        <div class="m3-drawer__footer">
+            <span>© 2024-{{ site.time | date: "%Y" }}</span>
+        </div>
+    </nav>
+
+    <!-- 页面主体 -->
+    <div class="m3-page">
+        <div class="m3-layout">
+            <!-- 主内容区 -->
+            <main class="m3-main" id="main-content">
+                <section id="posts" class="m3-content">
+                    {{ content }}
+                </section>
+            </main>
+
+            <!-- 侧边栏 -->
+            <aside class="m3-sidebar" aria-label="侧边栏">
+                <div class="m3-card m3-card--filled">
+                    <h3 class="m3-sidebar__title">
+                        <i class="fas fa-circle-info" aria-hidden="true"></i>关于博客
+                    </h3>
+                    <p class="m3-sidebar__text">这是Matt Li的个人博客，分享技术、经验和思考。</p>
+                    <div class="m3-social">
+                        <a class="m3-social__link" href="https://github.com/{{ site.github_username | default: 'mattli0511' }}"
+                            target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                            <i class="fab fa-github" aria-hidden="true"></i>
+                        </a>
+                        <a class="m3-social__link" href="https://space.bilibili.com/62634320" target="_blank"
+                            rel="noopener noreferrer" aria-label="哔哩哔哩">
+                            <i class="fab fa-bilibili" aria-hidden="true"></i>
+                        </a>
+                        <a class="m3-social__link" href="https://vk.com/renyusspirit" target="_blank"
+                            rel="noopener noreferrer" aria-label="VK">
+                            <i class="fab fa-vk" aria-hidden="true"></i>
+                        </a>
+                        <a class="m3-social__link" href="{{ '/feed.xml' | relative_url }}" aria-label="RSS 订阅">
+                            <i class="fas fa-rss" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="m3-card">
+                    <h3 class="m3-sidebar__title">
+                        <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>最近更新
+                    </h3>
+                    <div class="m3-recent">
+                        {%- for post in site.posts limit: 4 -%}
+                        <a class="m3-recent__item" href="{{ post.url | relative_url }}">
+                            {{ post.title }}
+                            <span class="m3-recent__date">{{ post.date | date: "%Y-%m-%d" }}</span>
+                        </a>
+                        {%- endfor -%}
+                        {%- if site.posts.size == 0 -%}
+                        <span class="m3-recent__date">暂无文章</span>
+                        {%- endif -%}
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="m3-footer">
+        <div class="m3-footer__inner">
+            <div class="m3-footer__social">
+                <a class="m3-social__link" href="https://github.com/{{ site.github_username | default: 'mattli0511' }}"
+                    target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                    <i class="fab fa-github" aria-hidden="true"></i>
+                </a>
+                <a class="m3-social__link" href="https://space.bilibili.com/62634320" target="_blank"
+                    rel="noopener noreferrer" aria-label="哔哩哔哩">
+                    <i class="fab fa-bilibili" aria-hidden="true"></i>
+                </a>
+                <a class="m3-social__link" href="https://vk.com/renyusspirit" target="_blank"
+                    rel="noopener noreferrer" aria-label="VK">
+                    <i class="fab fa-vk" aria-hidden="true"></i>
+                </a>
+                <a class="m3-social__link" href="{{ '/feed.xml' | relative_url }}" aria-label="RSS 订阅">
+                    <i class="fas fa-rss" aria-hidden="true"></i>
+                </a>
+            </div>
+            <p class="m3-footer__meta">
+                © 2024-{{ site.time | date: "%Y" }} {{ site.title }}. 保留所有权利.
+            </p>
+        </div>
+    </footer>
+
+    <!-- 回到顶部（M3 FAB） -->
+    <button class="m3-fab" id="backToTop" type="button" aria-label="回到顶部">
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var root = document.documentElement;
+            var STORAGE_KEY = 'm3-theme';
+            var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var scrollBehavior = reduceMotion ? 'auto' : 'smooth';
+
+            /* ---------------- 明暗主题 ---------------- */
+            var themeToggle = document.getElementById('themeToggle');
+
+            function systemPrefersDark() {
+                return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            }
+
+            function currentMode() {
+                return root.getAttribute('data-theme') || 'auto';
+            }
+
+            function effectiveTheme() {
+                var mode = currentMode();
+                if (mode === 'auto') return systemPrefersDark() ? 'dark' : 'light';
+                return mode;
+            }
+
+            function syncThemeUI() {
+                var effective = effectiveTheme();
+                if (themeToggle) {
+                    var icon = themeToggle.querySelector('i');
+                    if (icon) {
+                        icon.className = 'fas fa-' + (effective === 'dark' ? 'sun' : 'moon');
+                    }
+                    themeToggle.setAttribute('aria-label', effective === 'dark' ? '切换到浅色模式' : '切换到深色模式');
+                }
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) {
+                    var bg = getComputedStyle(document.body).backgroundColor;
+                    if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+                        meta.setAttribute('content', bg);
+                    }
+                }
+            }
+
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function (event) {
+                    var next;
+                    if (event.shiftKey) {
+                        next = 'auto';
+                    } else {
+                        next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+                    }
+                    root.setAttribute('data-theme', next);
+                    try {
+                        if (next === 'auto') {
+                            localStorage.removeItem(STORAGE_KEY);
+                        } else {
+                            localStorage.setItem(STORAGE_KEY, next);
+                        }
+                    } catch (err) { /* 隐私模式下忽略 */ }
+                    syncThemeUI();
+                });
+            }
+
+            if (window.matchMedia) {
+                var mq = window.matchMedia('(prefers-color-scheme: dark)');
+                var onSchemeChange = function () {
+                    if (currentMode() === 'auto') syncThemeUI();
+                };
+                if (mq.addEventListener) {
+                    mq.addEventListener('change', onSchemeChange);
+                } else if (mq.addListener) {
+                    mq.addListener(onSchemeChange);
+                }
+            }
+
+            syncThemeUI();
+
+            /* ---------------- 移动端抽屉 ---------------- */
+            var menuButton = document.getElementById('mobileMenuButton');
+            var drawer = document.getElementById('mobileMenu');
+            var drawerClose = document.getElementById('drawerClose');
+            var scrim = document.getElementById('navScrim');
+            var lastFocused = null;
+
+            function drawerOpen() {
+                return drawer && drawer.classList.contains('is-active');
+            }
+
+            function openDrawer() {
+                if (!drawer) return;
+                lastFocused = document.activeElement;
+                drawer.classList.add('is-active');
+                if (scrim) scrim.classList.add('is-active');
+                document.body.classList.add('m3-no-scroll');
+                if (menuButton) menuButton.setAttribute('aria-expanded', 'true');
+                var firstLink = drawer.querySelector('a, button');
+                if (firstLink) firstLink.focus({ preventScroll: true });
+            }
+
+            function closeDrawer(restoreFocus) {
+                if (!drawer) return;
+                drawer.classList.remove('is-active');
+                if (scrim) scrim.classList.remove('is-active');
+                document.body.classList.remove('m3-no-scroll');
+                if (menuButton) {
+                    menuButton.setAttribute('aria-expanded', 'false');
+                    if (restoreFocus !== false) menuButton.focus({ preventScroll: true });
+                }
+            }
+
+            if (menuButton) {
+                menuButton.addEventListener('click', function () {
+                    if (drawerOpen()) {
+                        closeDrawer();
+                    } else {
+                        openDrawer();
+                    }
+                });
+            }
+
+            if (drawerClose) {
+                drawerClose.addEventListener('click', function () {
+                    closeDrawer();
+                });
+            }
+
+            if (scrim) {
+                scrim.addEventListener('click', function () {
+                    closeDrawer();
+                });
+            }
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && drawerOpen()) {
+                    closeDrawer();
+                }
+            });
+
+            /* 视口变大时自动收起抽屉 */
+            if (window.matchMedia) {
+                var wide = window.matchMedia('(min-width: 900px)');
+                var onWide = function (event) {
+                    if (event.matches && drawerOpen()) closeDrawer(false);
+                };
+                if (wide.addEventListener) wide.addEventListener('change', onWide);
+                else if (wide.addListener) wide.addListener(onWide);
+            }
+
+            /* ---------------- 页内锚点平滑滚动 ---------------- */
+            document.querySelectorAll('a[href^="#"]:not(.footnote):not(.reversefootnote)').forEach(function (anchor) {
+                anchor.addEventListener('click', function (event) {
+                    var href = this.getAttribute('href');
+                    if (!href || href === '#' || href.length < 2) return;
+
+                    var id = href.slice(1);
+                    try {
+                        id = decodeURIComponent(id);
+                    } catch (err) { /* 非法百分号编码时使用原始值 */ }
+
+                    var target = document.getElementById(id);
+                    if (!target) return;
+
+                    event.preventDefault();
+                    target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+                    if (history.replaceState) {
+                        history.replaceState(null, '', href);
+                    }
+                    target.setAttribute('tabindex', '-1');
+                    target.focus({ preventScroll: true });
+                    if (drawerOpen()) closeDrawer(false);
+                });
+            });
+
+            /* ---------------- 应用栏阴影 / 阅读进度 / FAB ---------------- */
+            var appBar = document.getElementById('mainNav');
+            var progress = document.getElementById('readingProgress');
+            var fab = document.getElementById('backToTop');
+            var ticking = false;
+
+            function onScroll() {
+                var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+
+                if (appBar) appBar.classList.toggle('is-scrolled', y > 8);
+                if (fab) fab.classList.toggle('is-visible', y > 480);
+
+                if (progress) {
+                    var doc = document.documentElement;
+                    var max = doc.scrollHeight - window.innerHeight;
+                    var percent = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
+                    progress.style.width = percent.toFixed(2) + '%';
+                    progress.setAttribute('aria-valuenow', Math.round(percent));
+                }
+                ticking = false;
+            }
+
+            window.addEventListener('scroll', function () {
+                if (!ticking) {
+                    ticking = true;
+                    window.requestAnimationFrame(onScroll);
+                }
+            }, { passive: true });
+
+            window.addEventListener('resize', onScroll, { passive: true });
+            onScroll();
+
+            if (fab) {
+                fab.addEventListener('click', function () {
+                    window.scrollTo({ top: 0, behavior: scrollBehavior });
+                });
+            }
+
+            /* ---------------- Material 涟漪 ---------------- */
+            function attachRipple(element) {
+                element.classList.add('m3-ripple');
+                element.addEventListener('pointerdown', function (event) {
+                    if (reduceMotion || event.button > 0) return;
+                    var rect = element.getBoundingClientRect();
+                    var size = Math.max(rect.width, rect.height);
+                    var wave = document.createElement('span');
+                    wave.className = 'm3-ripple__wave';
+                    wave.style.width = wave.style.height = size + 'px';
+                    wave.style.left = (event.clientX - rect.left - size / 2) + 'px';
+                    wave.style.top = (event.clientY - rect.top - size / 2) + 'px';
+                    element.appendChild(wave);
+                    wave.addEventListener('animationend', function () {
+                        wave.remove();
+                    });
+                });
+            }
+
+            document.querySelectorAll(
+                '.m3-btn, .m3-nav-link, a.m3-chip, .m3-drawer__item, .m3-icon-btn, .m3-social__link, .m3-fab'
+            ).forEach(attachRipple);
+
+            /* 当前栏目标记，便于读屏软件识别 */
+            document.querySelectorAll('.m3-nav-link.is-active, .m3-drawer__item.is-active').forEach(function (item) {
+                item.setAttribute('aria-current', 'page');
+            });
+
+            /* ---------------- 宽表格横向滚动容器 ---------------- */
+            document.querySelectorAll('.m3-prose table').forEach(function (table) {
+                if (table.parentElement && table.parentElement.classList.contains('m3-table-scroll')) return;
+                var wrap = document.createElement('div');
+                wrap.className = 'm3-table-scroll';
+                table.parentNode.insertBefore(wrap, table);
+                wrap.appendChild(table);
+            });
+
+            /* ---------------- 代码块复制 ---------------- */
+            var copyIcon = '<i class="fas fa-copy" aria-hidden="true"></i>';
+            var doneIcon = '<i class="fas fa-check" aria-hidden="true"></i>';
+
+            document.querySelectorAll('.m3-prose pre').forEach(function (pre) {
+                /* Rouge 会把 <pre> 自己也标成 .highlight，这里只处理真实的 pre 元素 */
+                var block = pre.closest('.highlight') || pre;
+                if (block !== pre && block.querySelector('.m3-code-copy')) return;
+
+                block.style.position = 'relative';
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'm3-code-copy';
+                button.setAttribute('aria-label', '复制代码');
+                button.innerHTML = copyIcon;
+
+                button.addEventListener('click', function () {
+                    var text = pre.innerText;
+
+                    function done() {
+                        button.innerHTML = doneIcon;
+                        button.classList.add('is-copied');
+                        window.setTimeout(function () {
+                            button.innerHTML = copyIcon;
+                            button.classList.remove('is-copied');
+                        }, 1600);
+                    }
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(done, fallback);
+                    } else {
+                        fallback();
+                    }
+
+                    function fallback() {
+                        var area = document.createElement('textarea');
+                        area.value = text;
+                        area.setAttribute('readonly', '');
+                        area.style.position = 'fixed';
+                        area.style.top = '-1000px';
+                        document.body.appendChild(area);
+                        area.select();
+                        try {
+                            document.execCommand('copy');
+                            done();
+                        } catch (err) { /* 忽略 */ }
+                        area.remove();
+                    }
+                });
+
+                block.appendChild(button);
+            });
+        })();
+    </script>
+</body>
+
+</html>

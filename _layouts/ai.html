@@ -1,0 +1,30 @@
+---
+layout: material
+---
+
+{%- comment -%}
+  “AI 生成” 文章布局（layout: ai）
+  ------------------------------------------------------------------
+  在普通文章布局的全部能力之上，额外增加：
+    1. 标题上方的 “AI 生成” 徽章；
+    2. 正文底部的词元（token）消耗统计：
+       本文章及其步骤（如有）共花费 %s 个词元（token）
+
+  front matter 示例：
+    ---
+    layout: ai
+    title: 我用 AI 写了这篇文章
+    tokens: 12345          # 必填：本次生成消耗的词元总数（也接受 token / ai_tokens / token_count）
+    ai_model: DeepSeek     # 可选：模型名，会以芯片徽章显示
+    token_note: 含 3 轮修改  # 可选：括号里的补充说明
+    ---
+{%- endcomment -%}
+<article class="m3-article m3-article--ai">
+    {% include post-header.html ai=true %}
+
+    <div class="m3-prose">
+        {{ content }}
+    </div>
+
+    {% include ai-token-cost.html %}
+</article>

@@ -1,0 +1,38 @@
+{%- comment -%}
+  文章卡片（M3 Post Card）
+  用法：{% include post-card.html post=post %}
+{%- endcomment -%}
+{%- assign card_post = include.post -%}
+{%- assign card_tags = card_post.tags | default: card_post.tag -%}
+<article class="m3-post-card">
+    <div class="m3-post-card__meta">
+        <span>
+            <i class="fas fa-calendar-days" aria-hidden="true"></i>{{ card_post.date | date: "%Y-%m-%d" }}
+        </span>
+        {%- if card_tags -%}
+        <span class="m3-chip m3-chip--tonal m3-chip--sm">{{ card_tags | join: " · " }}</span>
+        {%- endif -%}
+        {%- if card_post.layout == 'ai' -%}
+        <span class="m3-chip m3-chip--ai m3-chip--sm">
+            <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>AI 生成
+        </span>
+        {%- endif -%}
+    </div>
+
+    <h3 class="m3-post-card__title">
+        <a href="{{ card_post.url | relative_url }}">{{ card_post.title | escape }}</a>
+    </h3>
+
+    <div class="m3-post-card__excerpt">{{ card_post.excerpt }}</div>
+
+    <div class="m3-post-card__footer">
+        <a class="m3-btn m3-btn--text" href="{{ card_post.url | relative_url }}">
+            阅读更多 <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </a>
+        {%- if card_post.views -%}
+        <span class="m3-post-card__views">
+            <i class="fas fa-eye" aria-hidden="true"></i> {{ card_post.views }}
+        </span>
+        {%- endif -%}
+    </div>
+</article>
