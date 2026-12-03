@@ -9,5 +9,5 @@ permalink: /about/
 <dt>职业</dt>
 <dd>大学生</dd>
 <dt>电邮</dt>
-<dd>lililettleli@outlook.com</dd>
+<dd>lililettleli@hotmail.com</dd>
 </dl>
